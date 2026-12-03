@@ -58,7 +58,7 @@ try {
             $candidate = "$backupPrefix.$copyNumber.bak"
             $copyNumber++
         }
-        [System.IO.File]::Copy($PROFILE, $candidate)
+        Copy-Item -LiteralPath $PROFILE -Destination $candidate
         $backupProfile = $candidate
     }
     else {
