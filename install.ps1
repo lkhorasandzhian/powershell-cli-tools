@@ -1,5 +1,9 @@
 #Requires -Version 7.2
 
+param(
+    [switch]$Yes
+)
+
 $ErrorActionPreference = 'Stop'
 
 $moduleName = 'PowerShellCliTools'
@@ -7,6 +11,20 @@ $sourceModuleDir = Join-Path $PSScriptRoot $moduleName
 $targetModulesDir = Join-Path $HOME 'Documents\PowerShell\Modules'
 $targetModuleDir = Join-Path $targetModulesDir $moduleName
 $moduleManifest = Join-Path $targetModuleDir "$moduleName.psd1"
+
+Write-Host "Installing module '$moduleName'..." -ForegroundColor Cyan
+Write-Host "  Source: $sourceModuleDir" -ForegroundColor DarkGray
+Write-Host "  Target: $targetModuleDir" -ForegroundColor DarkGray
+Write-Host "  Profile: $PROFILE" -ForegroundColor DarkGray
+
+if (-not $Yes) {
+    [string]$answer = Read-Host 'Continue with installation? [y/N]'
+    if ($answer.Trim() -notin 'y', 'yes') {
+        Write-Host 'Installation cancelled.' -ForegroundColor Red
+        return
+    }
+}
+
 $installId = [guid]::NewGuid().ToString('N')
 $backupModuleDir = Join-Path $targetModulesDir "$moduleName.backup-$installId"
 $stagingModuleDir = Join-Path $targetModulesDir "$moduleName.installing-$installId"
@@ -30,11 +48,6 @@ try {
     if (-not $lockAcquired) {
         throw "An installation of '$moduleName' is already running."
     }
-
-    Write-Host "Installing module '$moduleName'..." -ForegroundColor Cyan
-    Write-Host "  Source: $sourceModuleDir" -ForegroundColor DarkGray
-    Write-Host "  Target: $targetModuleDir" -ForegroundColor DarkGray
-    Write-Host "  Profile: $PROFILE" -ForegroundColor DarkGray
 
     if (-not (Test-Path -LiteralPath $sourceModuleDir -PathType Container)) {
         throw "Module source directory not found: $sourceModuleDir"

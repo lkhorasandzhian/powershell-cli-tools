@@ -45,4 +45,4 @@ function Copy-Item {
     Microsoft.PowerShell.Management\Copy-Item @PSBoundParameters
 }
 
-& $Installer
+& $Installer -Yes
