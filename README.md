@@ -43,17 +43,9 @@ The installer copies the module to your PowerShell modules directory and adds an
 
 ### 🚀 Install
 
-Run the install script:
+Review the source, module destination, and profile paths shown by the installer, then enter `y` or `yes` to continue. Before updating an existing profile, the installer creates a dated backup and preserves any existing `$PROFILE.bak`.
 
-```powershell
-.\install.ps1
-```
-
-This will:
-
-1. Copy the module to your PowerShell modules directory
-2. Automatically update your `$PROFILE` by adding an `Import-Module` call
-3. Enable tools on every PowerShell startup
+For unattended installation, run `.\install.ps1 -Yes` to skip the prompt.
 
 ### 🛠 Development
 
@@ -65,14 +57,6 @@ Get-Command -Module PowerShellCliTools
 ```
 
 The module exports PowerShell-style command names and keeps the old shorter names as aliases for convenience.
-
-### 🚀 Install
-
-Run the install script:
-
-```powershell
-.\install.ps1
-```
 
 If you find this useful, consider giving it a star ❤️ — it really helps the project grow and keeps me motivated to add more tools!
 More tools and improvements are coming.
