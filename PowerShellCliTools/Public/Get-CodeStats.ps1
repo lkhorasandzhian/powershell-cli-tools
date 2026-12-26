@@ -6,10 +6,10 @@ function Get-CodeStats {
     )
 
     Write-Host 'Files:'
-    Get-FileCount -Exts $Exts
+    $counts = Measure-ProjectFile -Exts $Exts -CountLines
+    Format-ProjectCount -Counts $counts -Property Files
 
     Write-Host
-
     Write-Host 'Lines:'
-    Get-LineCount -Exts $Exts
+    Format-ProjectCount -Counts $counts -Property Lines
 }
