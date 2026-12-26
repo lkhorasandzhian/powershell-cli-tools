@@ -68,9 +68,14 @@ powershell-cli-tools/
 ├── .github/
 │   ├── cover/
 │   │   └── powershell-cli-tools_preview.png
+│   ├── releases/
+│   │   └── v2.0.1.md
+│   ├── scripts/
+│   │   └── New-ReleasePackage.ps1
 │   ├── workflows/
 │   │   ├── manual-tests.yml
-│   │   └── powershell.yml
+│   │   ├── powershell.yml
+│   │   └── release.yml
 │   └── self-approval.yml
 ├── PowerShellCliTools/
 │   ├── Private/
@@ -105,3 +110,26 @@ They are used to verify that the module imports correctly and that the expected 
 ```powershell
 Invoke-Pester .\tests
 ```
+
+## Releases
+
+The [Release workflow](.github/workflows/release.yml) runs Pester on Windows and checks that the tag matches `ModuleVersion`. It packages the module, installer, README and license in ZIP and RAR archives. It uses [rarfast](https://github.com/nzbfast/rarfast) for RAR and checks every file after extracting both archives with 7-Zip.
+
+### Publish a new version
+
+1. Update `ModuleVersion` in `PowerShellCliTools/PowerShellCliTools.psd1` and write the release description in `.github/releases/v<version>.md`. For example, version `2.0.2` uses `.github/releases/v2.0.2.md`.
+2. Merge both changes into `main`. Pull requests that change the notes or release tooling preview the package without publishing.
+3. Tag the merged commit and push the tag. **Pushing the tag automatically publishes the release** once verification succeeds.
+
+```bash
+git switch main
+git pull --ff-only origin main
+git tag -a v2.0.2 -m "Release v2.0.2"
+git push origin v2.0.2
+```
+
+### Build an existing tag
+
+In **Actions → Release → Run workflow**, select `main` and enter an existing tag such as `v2.0.1`. The workflow takes the code and tests from the tag and the release notes and tools from the selected workflow revision. This also works for tags created before the workflow existed.
+
+Leave **Publish as the latest GitHub release** unchecked to download the `release` artifact for inspection. Check it to publish. The workflow copies the Markdown into the release description, verifies both uploads in a draft and marks the release as **Latest**. It stops if a draft or published release already exists for the tag. If an upload failed, inspect the draft before retrying.
