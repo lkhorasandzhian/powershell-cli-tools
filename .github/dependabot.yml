@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    # Manage the PSScriptAnalyzer workflow separately.
+    exclude-paths:
+      - ".github/workflows/powershell.yml"
+    groups:
+      actions-maintenance:
+        update-types:
+          - minor
+          - patch
