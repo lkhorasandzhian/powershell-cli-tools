@@ -73,9 +73,11 @@ powershell-cli-tools/
 │   ├── scripts/
 │   │   └── New-ReleasePackage.ps1
 │   ├── workflows/
+│   │   ├── action-pins.yml
 │   │   ├── manual-tests.yml
 │   │   ├── powershell.yml
 │   │   └── release.yml
+│   ├── dependabot.yml
 │   └── self-approval.yml
 ├── PowerShellCliTools/
 │   ├── Private/
@@ -99,7 +101,8 @@ powershell-cli-tools/
 ├── .gitattributes
 ├── install.ps1
 ├── LICENSE
-└── README.md
+├── README.md
+└── SECURITY.md
 ```
 
 ## 🧪 Tests
@@ -110,6 +113,10 @@ They are used to verify that the module imports correctly and that the expected 
 ```powershell
 Invoke-Pester .\tests
 ```
+
+## Security
+
+See the [security policy](https://github.com/lkhorasandzhian/powershell-cli-tools/security/policy) to report a vulnerability privately or review the rules for GitHub Actions dependencies.
 
 ## Releases
 
