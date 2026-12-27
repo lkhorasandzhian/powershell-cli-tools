@@ -1,0 +1,109 @@
+name: PSScriptAnalyzer
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: ${{ matrix.profile }}
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [Application, Development]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Analyze ${{ matrix.profile }}
+        id: scan
+        shell: pwsh
+        run: |
+          ./.github/scripts/Invoke-CodeAnalysis.ps1 -Profile ${{ matrix.profile }} -InstallIfMissing `
+              -OutputDirectory "$env:RUNNER_TEMP/analysis"
+
+      - name: Save JSON and SARIF reports
+        if: ${{ !cancelled() && steps.scan.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: psscriptanalyzer-${{ matrix.profile }}
+          path: ${{ runner.temp }}/analysis/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload to code scanning
+        if: >-
+          !cancelled() && steps.scan.outcome != 'skipped' &&
+          github.actor != 'dependabot[bot]' &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ runner.temp }}/analysis/${{ matrix.profile }}.sarif
+          category: PSScriptAnalyzer/${{ matrix.profile }}
+
+      - name: Test profile behavior on sample files
+        if: matrix.profile == 'Development'
+        shell: pwsh
+        run: |
+          Import-Module Pester -MinimumVersion 5.0.0
+          $result = Invoke-Pester -Path ./.github/scripts/tests -PassThru
+          if ($result.Result -ne 'Passed' -or $result.PassedCount -eq 0) {
+              throw 'The analysis profile tests must pass.'
+          }
+
+  summary:
+    name: Analysis Summary
+    needs: analyze
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: psscriptanalyzer-*
+          merge-multiple: true
+          path: reports
+
+      - name: Summarize both profiles
+        shell: pwsh
+        run: |
+          $rows = @(foreach ($scope in 'Application', 'Development') {
+              $path = "reports/$scope.json"
+              if (Test-Path -LiteralPath $path) {
+                  Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+              }
+          })
+          $lines = @(
+              '## PSScriptAnalyzer'
+              '| Profile | Files | Errors | Warnings | Information | Blocking |'
+              '| --- | ---: | ---: | ---: | ---: | ---: |'
+              foreach ($row in $rows) {
+                  "| $($row.Profile) | $($row.Files) | $($row.Errors) | $($row.Warnings) | $($row.Information) | $($row.Blocking) |"
+              }
+              if ($rows.Count -eq 2) {
+                  $totals = foreach ($metric in 'Files', 'Errors', 'Warnings', 'Information', 'Blocking') {
+                      ($rows | Measure-Object -Property $metric -Sum).Sum
+                  }
+                  "| **Total** | $($totals -join ' | ') |"
+              } else {
+                  '**Incomplete analysis. Check the failed job for details.**'
+              }
+          )
+          $lines | Set-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
+          if ($rows.Count -ne 2) { throw 'Missing profile report.' }
+          if ($rows.Where({ $_.Blocking -gt 0 })) { throw 'Blocking findings detected.' }

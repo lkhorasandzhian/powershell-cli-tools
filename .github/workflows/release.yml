@@ -19,6 +19,8 @@ on:
     paths:
       - .github/workflows/release.yml
       - .github/scripts/New-ReleasePackage.ps1
+      - .github/scripts/Invoke-CodeAnalysis.ps1
+      - .github/psscriptanalyzer/Application.psd1
       - .github/releases/*.md
 
 permissions:
@@ -76,6 +78,12 @@ jobs:
           }
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "commit=$commit" >> $env:GITHUB_OUTPUT
+
+      - name: Analyze the application and installer from the selected source
+        shell: pwsh
+        run: |
+          ./.github/scripts/Invoke-CodeAnalysis.ps1 -Profile Application -InstallIfMissing `
+              -SourceRoot "$env:RUNNER_TEMP/source"
 
       - name: Run Pester against the selected source
         shell: pwsh
