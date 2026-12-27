@@ -68,14 +68,20 @@ powershell-cli-tools/
 ├── .github/
 │   ├── cover/
 │   │   └── powershell-cli-tools_preview.png
+│   ├── psscriptanalyzer/
+│   │   ├── Application.psd1
+│   │   └── Development.psd1
 │   ├── releases/
 │   │   └── v2.0.1.md
 │   ├── scripts/
+│   │   ├── tests/
+│   │   ├── Export-AnalysisSarif.ps1
+│   │   ├── Invoke-CodeAnalysis.ps1
 │   │   └── New-ReleasePackage.ps1
 │   ├── workflows/
 │   │   ├── action-pins.yml
 │   │   ├── manual-tests.yml
-│   │   ├── powershell.yml
+│   │   ├── psscriptanalyzer.yml
 │   │   └── release.yml
 │   ├── dependabot.yml
 │   └── self-approval.yml
@@ -120,7 +126,7 @@ See the [security policy](https://github.com/lkhorasandzhian/powershell-cli-tool
 
 ## Releases
 
-The [Release workflow](.github/workflows/release.yml) runs Pester on Windows and checks that the tag matches `ModuleVersion`. It packages the module, installer, README and license in ZIP and RAR archives. It uses [rarfast](https://github.com/nzbfast/rarfast) for RAR and checks every file after extracting both archives with 7-Zip.
+The [Release workflow](.github/workflows/release.yml) checks that the tag matches `ModuleVersion` and runs the Application profile on the selected source before Pester and packaging. It packages the module, installer, README and license in ZIP and RAR archives. It uses [rarfast](https://github.com/nzbfast/rarfast) for RAR and checks every file after extracting both archives with 7-Zip.
 
 ### Publish a new version
 
