@@ -120,30 +120,6 @@ They are used to verify that the module imports correctly and that the expected 
 Invoke-Pester .\tests
 ```
 
-## Static analysis
-
-The [PSScriptAnalyzer workflow](.github/workflows/psscriptanalyzer.yml) runs two independent checks on pull requests and pushes to `main` and `develop`, on Mondays and on manual runs.
-
-| Profile | Files | Rules |
-| --- | --- | --- |
-| [Application](.github/psscriptanalyzer/Application.psd1) | `PowerShellCliTools/` and `install.ps1` | All built-in rules, including opt-in checks |
-| [Development](.github/psscriptanalyzer/Development.psd1) | `tests/`, `test/` and `.github/scripts/` | PSScriptAnalyzer defaults |
-
-Both profiles fail on syntax errors and security findings. Documentation findings are informational in both. Application also fails on other errors and selected correctness issues such as empty catch blocks and suspicious comparisons with `$null`. The [analysis script](.github/scripts/Invoke-CodeAnalysis.ps1) lists the blocking rules.
-
-Application checks syntax against PowerShell 7.2. The bundled Windows reference data for commands and types covers older versions, so those findings are advisory.
-
-Run the checks from the repository root with PowerShell 7.4 or later (.NET 8 or later). The CLI tools themselves still support PowerShell 7.2.
-
-```powershell
-Install-Module PSScriptAnalyzer -RequiredVersion 1.24.0 -Scope CurrentUser
-./.github/scripts/Invoke-CodeAnalysis.ps1 -Profile All
-```
-
-Use `-Profile Application` or `-Profile Development` for one check. Add `-OutputDirectory ./reports` to save JSON and SARIF files. The script writes the reports before returning a failure for blocking findings. GitHub Actions retains both reports for seven days and publishes a combined summary.
-
-To test the profiles themselves, run `Invoke-Pester ./.github/scripts/tests` with Pester 5.
-
 ## Security
 
 See the [security policy](https://github.com/lkhorasandzhian/powershell-cli-tools/security/policy) to report a vulnerability privately or review the rules for GitHub Actions dependencies.
