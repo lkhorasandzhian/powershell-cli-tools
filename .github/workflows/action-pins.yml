@@ -16,7 +16,7 @@ jobs:
     name: Check third-party action references
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
